@@ -1,0 +1,21 @@
+// Service worker : fonctionne hors ligne après la 1re ouverture.
+// Change VERSION à chaque modification de l'app pour forcer la mise à jour.
+const VERSION = 'v9';
+const SHELL = ['./', 'index.html', 'style.css', 'config.js', 'core.js', 'story.js', 'gallery.js', 'agenda.js', 'journal.js', 'reads.js', 'envelopes.js', 'music.js', 'home.js', 'app.js',
+  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+
+self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request; if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (/\.(mp3|m4a|wav|ogg|aac|mp4)$/i.test(url.pathname) || req.headers.has('range')) return; // l'audio est gardé dans IndexedDB par l'app
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+    if (res.ok && (url.origin === location.origin || /fonts\.(googleapis|gstatic)/.test(url.hostname))) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+    return res;
+  }).catch(() => caches.match('index.html'))));
+});
+// Toucher une notification ramène dans l'app
+self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(clients.matchAll({ type: 'window' }).then(cs => cs.length ? cs[0].focus() : clients.openWindow('./'))); });
