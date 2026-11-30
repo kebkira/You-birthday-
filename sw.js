@@ -1,6 +1,6 @@
 // Service worker : fonctionne hors ligne après la 1re ouverture.
 // Change VERSION à chaque modification de l'app pour forcer la mise à jour.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const SHELL = ['./', 'index.html', 'style.css', 'config.js', 'core.js', 'story.js', 'gallery.js', 'agenda.js', 'journal.js', 'reads.js', 'envelopes.js', 'music.js', 'home.js', 'app.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
